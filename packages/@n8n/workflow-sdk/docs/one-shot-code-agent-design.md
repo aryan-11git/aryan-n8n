@@ -327,6 +327,44 @@ const wf = workflow('test', 'Test').add(trigger(...)).add(segment);
 expect(wf.toJSON().nodes).toHaveLength(3);
 ```
 
+### 10. High-Level Abstractions Hide Complexity
+
+The SDK's high-level concepts eliminate entire categories of problems that the LLM previously struggled with:
+
+**Credentials**: The `newCredential()` helper means the agent never needs to understand credential IDs, storage, or security implications. It simply marks where a credential is needed:
+
+```typescript
+config: {
+  credentials: { openAiApi: newCredential('OpenAI') }
+}
+```
+
+The system handles credential creation and secure storage automatically. This eliminates a common failure mode where agents would generate invalid credential references or skip credentials entirely.
+
+**Placeholders**: The `placeholder()` function provides a simple way to mark user-required values without defining a special format or escaping:
+
+```typescript
+parameters: {
+  apiKey: placeholder('Enter your API key'),
+  webhookUrl: placeholder('Your webhook URL')
+}
+```
+
+No JSON schema, no special markers to remember—just a descriptive hint for the user.
+
+**Typed Contexts**: Functions like `runForAllItems` create typed context objects, so the agent automatically uses correct property names:
+
+```typescript
+runForAllItems(async (context) => {
+  // context.$input, context.$json, context.$env are all typed
+  // Agent can't use wrong property names like $data or $item
+  const name = context.$json.name;
+  const token = context.$env.API_TOKEN;
+})
+```
+
+These abstractions turn complex system requirements into simple function calls, reducing errors and improving generation quality.
+
 ## System Prompt Design
 
 The one-shot agent's system prompt includes:
@@ -448,7 +486,8 @@ A confused agent with full context performs worse than a clear agent with focuse
 [ ] Support/improve/test expr(). Add examples to prompt.
 [ ] Add just spacing when adding stickies? Adjust position they are added.
 [ ] Better clarify how output data maps to expressions in types and referenced
-[ ] AI still generates position unnecessarily. we should remove this and generate these seperately. 
+[ ] AI still generates position unnecessarily. we should remove this and generate these seperately.
+[ ] clarify runOnceForAllItems and other code node functions. move to code node type file.
 
 ## Summary
 
